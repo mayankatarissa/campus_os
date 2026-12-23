@@ -2,7 +2,8 @@ import express from "express";
 import session from "express-session";
 import MySQLStoreFactory from "express-mysql-session";
 import { pool } from "./db.js";
-import { authRouter, requireLogin, requireRole } from "./auth.js";
+import { authRouter } from "./auth.js";
+import { schoolsRouter } from "./schools.js";
 
 if (!process.env.SESSION_SECRET) throw new Error("SESSION_SECRET is missing in .env");
 
@@ -30,10 +31,6 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/auth", authRouter);
-
-// Temporary: only for testing roles
-app.get("/api/test/principal", requireLogin, requireRole("principal"), (req, res) => {
-  res.json({ message: "You are a principal" });
-});
+app.use("/api", schoolsRouter);
 
 app.listen(5000, () => console.log("Server running on port 5000"));
